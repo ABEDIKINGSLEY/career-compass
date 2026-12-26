@@ -157,7 +157,7 @@ footer{padding:20px max(5vw,16px);font-size:14px;color:var(--soft)}
 // ===== AUTOMATIC EMAIL (optional) =====
 // Paste your Google Apps Script Web app URL between the quotes to email results automatically from your Gmail.
 // Leave it empty and the page opens the player's own email app instead.
-const MAIL_ENDPOINT = "";
+const MAIL_ENDPOINT = "https://script.google.com/macros/s/AKfycby17fUFpmebULtQb1gPjnUHx-1vtN7-uBH_JvPwbynUm9GMZiVKIhiaArXLuVDmXg8vrw/exec";
 // ======================================
 const T = {
   R:{name:"Builder",col:"var(--R)",hex:"#f28c28",like:"making, fixing and using tools, machines and your hands",strong:["practical","hands-on","good at figuring out how things work"],jobs:["Civil or mechanical engineer","Pilot","Solar and electrical technician","Auto engineer / mechanic","Agripreneur (modern farming)","Surveyor"]},
@@ -412,19 +412,31 @@ function sendAuto(){
   const s = scores(), order = ranked(), max = Math.max(...ORDER.map(k=>s[k]),1);
   const q = new URLSearchParams({to, n:state.name||"", c:state.cls, k:state.code||"", t:order.join(""),
     p:order.map(k=>Math.round(100*s[k]/max)).join(","), s:stream().join(",")});
-  const cb = "cc_cb_" + Date.now(), tag = document.createElement("script");
   btn.disabled = true; msg.textContent = "Sending…";
-  const done = (text, ok) => { clearTimeout(timer); delete window[cb]; tag.remove(); btn.disabled = false; msg.textContent = text; if(ok){ state.sentTo = to; btn.textContent = "Sent ✓"; save(); } };
-  const timer = setTimeout(()=>done("Couldn't reach the email service. Try again, or use the email-app link below.", false), 20000);
-  window[cb] = r => {
+  const url = MAIL_ENDPOINT.trim() + (MAIL_ENDPOINT.includes("?") ? "&" : "?") + q.toString();
+  const done = (text, ok) => { btn.disabled = false; msg.textContent = text; if(ok){ state.sentTo = to; btn.textContent = "Sent ✓"; save(); } };
+  const handle = r => {
     if(r && r.ok) done("Sent ✓ Check that inbox (and the spam folder) in a minute or two.", true);
     else if(r && r.error==="email") done("That email address doesn't look right. Please check it.", false);
-    else if(r && r.error==="limit") done("Today's email limit has been reached. Use Copy summary or the email-app link instead.", false);
-    else done("Couldn't send right now. Use Copy summary or the email-app link instead.", false);
+    else if(r && r.error==="limit") done("Today's email limit for this address has been reached. Try another address, or use Copy summary.", false);
+    else done("Couldn't send right now (" + ((r && r.error) || "unknown") + "). Use Copy summary or the email-app link instead.", false);
   };
-  tag.onerror = () => done("Couldn't reach the email service. Use Copy summary or the email-app link instead.", false);
-  tag.src = MAIL_ENDPOINT + (MAIL_ENDPOINT.includes("?") ? "&" : "?") + q.toString() + "&callback=" + cb;
-  document.body.appendChild(tag);
+  const jsonp = why => new Promise(res => {
+    const cb = "cc_cb_" + Date.now(), tag = document.createElement("script");
+    const end = r => { clearTimeout(t); delete window[cb]; tag.remove(); res(r); };
+    const t = setTimeout(() => end({ok:false, error:"timeout; " + why}), 20000);
+    window[cb] = r => end(r);
+    tag.onerror = () => end({ok:false, error:"blocked; " + why});
+    tag.src = url + "&callback=" + cb;
+    document.body.appendChild(tag);
+  });
+  console.log("Career Compass: sending via", MAIL_ENDPOINT);
+  const ctl = new AbortController(), ft = setTimeout(() => ctl.abort(), 20000);
+  fetch(url, {signal: ctl.signal, redirect: "follow"})
+    .then(r => r.text())
+    .then(txt => { clearTimeout(ft); let r; try { r = JSON.parse(txt); } catch(e) { console.warn("Career Compass: reply was not JSON:", txt.slice(0,300)); return jsonp("not json"); } return r; })
+    .catch(err => { clearTimeout(ft); console.warn("Career Compass: fetch failed:", err); return jsonp(String(err && err.name || err)); })
+    .then(handle);
 }
 
 function summary(){
