@@ -410,7 +410,7 @@ function sendAuto(){
   if(!document.getElementById("mailok").checked){ msg.textContent = "Please tick the permission box first."; return; }
   if(state.sentTo === to){ msg.textContent = "Already sent to this address."; return; }
   const s = scores(), order = ranked(), max = Math.max(...ORDER.map(k=>s[k]),1);
-  const q = new URLSearchParams({to, n:state.name||"", c:state.cls, k:state.code||"", t:order.join(""),
+  const q = new URLSearchParams({to, n:state.name||"", cl:state.cls, k:state.code||"", t:order.join(""),
     p:order.map(k=>Math.round(100*s[k]/max)).join(","), s:stream().join(",")});
   btn.disabled = true; msg.textContent = "Sending…";
   const url = MAIL_ENDPOINT.trim() + (MAIL_ENDPOINT.includes("?") ? "&" : "?") + q.toString();
