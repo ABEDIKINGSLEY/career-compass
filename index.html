@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Career Compass</title>
+<meta name="claude:search" content="Career Compass is a playful interest game for secondary-school pupils: three short rounds of adventure choices, would-you-rather picks and favourite school subjects. A compass needle swings toward the pupil's strongest interest types, and a results page suggests class streams, exam subjects and example careers to explore, with notes for parents. It resembles a career-interest quiz or aptitude game built on the six Holland interest types.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffc83d,#1b1030);--card:light-dark(#fffaf0,#2a1a47);--ink:light-dark(#24123a,#fff4dc);--soft:light-dark(#5b4670,#cdbbe6);--line:light-dark(#f0dfb8,#3f2b63);--acc:#ff5a5f;--R:#f28c28;--I:#18a0a0;--A:#d94f9a;--S:#3bb273;--E:#7a5cff;--C:#2f80ed}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.band{padding-bottom:0}
+header .wrap:not(.game){display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px}
+header h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+header p{margin:4px 0 0;color:var(--soft);font-weight:700;max-width:60ch}
+.game{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(16px,3vw,40px);align-items:center;margin-top:18px}
+@media(max-width:820px){.game{grid-template-columns:minmax(0,1fr)}}
+.scene{position:relative}
+.scene svg{width:100%;height:auto;display:block;max-width:520px;margin:0 auto}
+#needle{transform-origin:200px 200px;transition:transform .9s cubic-bezier(.3,1.6,.5,1)}
+.card{background:var(--card);border-radius:28px;padding:clamp(18px,3vw,32px);box-shadow:0 10px 0 var(--line);margin-bottom:32px}
+.step{color:var(--soft);font-weight:800;font-size:14px;margin:0 0 6px}
+.bar{height:12px;border-radius:12px;background:var(--line);overflow:hidden;margin:0 0 18px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:12px;transition:width .4s}
+.card h2{font-size:clamp(24px,3vw,34px);margin-bottom:16px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:520px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;min-height:64px;padding:12px 14px;border-radius:18px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:700;transition:transform .15s,border-color .15s}
+.opt:hover{transform:translateY(-2px);border-color:var(--ink)}
+.opt b{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:"Baloo 2";font-size:18px}
+.go{min-height:52px;padding:10px 26px;border:0;border-radius:999px;background:var(--acc);color:#fff;font-weight:800;font-size:18px;box-shadow:0 5px 0 #c23c41}
+.go:disabled{opacity:.45;cursor:not-allowed}
+.ghost{min-height:48px;padding:8px 20px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:800}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+label{font-weight:800}
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field input,.field select{min-height:48px;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);font-size:16px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-weight:700;background:light-dark(#fff1c9,#352259);padding:12px;border-radius:16px;margin-bottom:8px}
+.consent input{width:24px;height:24px;flex:none;margin-top:2px}
+.note{font-size:14px;color:var(--soft)}
+.subj{display:grid;gap:10px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:44px;padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:800;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+</style>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1>Career Compass</h1>
+      <p>A fun game to find what you enjoy, the subjects to explore, and careers people like you often love.</p>
+    </div>
+  </div>
+  <div class="wrap game">
+    <div class="scene" aria-hidden="true">
+      <svg viewBox="0 0 400 400">
+        <defs>
+          <radialGradient id="dial" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#f7e7c2"/></radialGradient>
+        </defs>
+        <ellipse cx="200" cy="378" rx="150" ry="14" fill="#000" opacity=".12"/>
+        <circle cx="200" cy="200" r="168" fill="#24123a"/>
+        <circle cx="200" cy="200" r="156" fill="url(#dial)"/>
+        <circle cx="200" cy="200" r="120" fill="none" stroke="#e9d3a3" stroke-width="2" stroke-dasharray="4 8"/>
+        <g id="ticks"></g>
+        <g id="mascots"></g>
+        <g id="needle">
+          <path d="M200 92 L214 200 L200 214 L186 200 Z" fill="#ff5a5f"/>
+          <path d="M200 92 L200 214 L186 200 Z" fill="#c23c41"/>
+          <path d="M200 308 L214 200 L200 186 L186 200 Z" fill="#24123a"/>
+        </g>
+        <circle cx="200" cy="200" r="13" fill="#24123a"/><circle cx="196" cy="196" r="4" fill="#fff" opacity=".7"/>
+      </svg>
+    </div>
+    <div class="card" id="card" aria-live="polite"></div>
+  </div>
+</header>
+
+<style>
+#results{display:none}
+#results.on{display:block}
+.res{background:var(--card)}
+.res .wrap{display:grid;gap:28px;padding-top:8px}
+.top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
+.type{border-radius:22px;padding:18px;color:#fff}
+.type h3{font-size:28px}
+.type p{margin:6px 0 0}
+.type ul{margin:8px 0 0;padding-left:18px}
+.bars{display:grid;gap:8px}
+.br{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-weight:800}
+.br .tr{height:20px;border-radius:10px;background:var(--line);overflow:hidden}
+.br .tr i{display:block;height:100%;border-radius:10px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.res h2{font-size:clamp(26px,3.4vw,40px)}
+.streams{display:grid;gap:10px}
+.st{border:2px solid var(--line);border-radius:18px;padding:12px 14px}
+.st b{font-family:"Baloo 2";font-size:20px}
+.st.best{border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips span,.chips button{max-width:100%;overflow-wrap:anywhere;padding:6px 12px;border-radius:999px;font-weight:700;font-size:15px}
+.chips.sub span{border:1.5px solid var(--line);background:transparent;color:var(--soft);font-weight:700}
+.chips button{min-height:44px;border:2px solid transparent;background:var(--line);color:var(--ink);text-align:left}
+.chips button[aria-pressed=true]{border-color:var(--ink)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tabs button{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:800}
+.tabs button[aria-pressed=true]{color:#fff;border-color:transparent}
+.detail{margin-top:12px;border-radius:18px;padding:14px;background:light-dark(#fff1c9,#352259)}
+.detail h4{margin:0 0 4px;font-family:"Baloo 2";font-size:22px;line-height:1.1}
+.detail p{margin:4px 0}
+.why{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.35);font-size:15px}
+.mail{display:grid;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.mail input{min-height:48px;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
+.toast{font-weight:800;color:var(--ink)}
+.talk{background:light-dark(#fff1c9,#352259);border-radius:22px;padding:18px}
+.talk ul{margin:8px 0 0;padding-left:20px}
+</style>
+<section id="results" class="band res">
+  <div class="wrap" id="resinner"></div>
+</section>
+
+<style>
+.info{background:var(--ink);color:var(--card)}
+.info .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media(max-width:760px){.info .wrap{grid-template-columns:minmax(0,1fr)}}
+.info h3{font-size:24px;margin-bottom:6px;color:var(--bg)}
+.info p{margin:0}
+footer{padding:20px max(5vw,16px);font-size:14px;color:var(--soft)}
+</style>
+<section class="band info">
+  <div class="wrap">
+    <div><h3>For pupils</h3><p>About 10 minutes, no wrong answers. Pick what you would really enjoy, not what sounds impressive.</p></div>
+    <div><h3>For parents</h3><p>Results are interests, not a test of ability or a prediction. Use them to talk with your child about subjects and futures. Nothing is saved or sent anywhere.</p></div>
+    <div><h3>For schools</h3><p>Useful before JSS3 pupils choose Science, Commercial, Arts or Technical classes in SS1. A counsellor or teacher should discuss each child's results with them.</p></div>
+  </div>
+</section>
+<footer>Prototype by Abedi Kingsley. Each game draws a balanced mix from 40 adventures and 20 would-you-rather pairs, so every direction gets an equal chance. Interest types follow John Holland's six career-interest types (RIASEC), widely used in career guidance. This game is a conversation starter, not a psychological assessment.</footer>
+
+<script>
+{
+// ===== AUTOMATIC EMAIL (optional) =====
+// Paste your Google Apps Script Web app URL between the quotes to email results automatically from your Gmail.
+// Leave it empty and the page opens the player's own email app instead.
+const MAIL_ENDPOINT = "";
+// ======================================
+const T = {
+  R:{name:"Builder",col:"var(--R)",hex:"#f28c28",like:"making, fixing and using tools, machines and your hands",strong:["practical","hands-on","good at figuring out how things work"],jobs:["Civil or mechanical engineer","Pilot","Solar and electrical technician","Auto engineer / mechanic","Agripreneur (modern farming)","Surveyor"]},
+  I:{name:"Thinker",col:"var(--I)",hex:"#18a0a0",like:"asking why, solving puzzles and discovering how the world works",strong:["curious","logical","loves a hard problem"],jobs:["Doctor","Pharmacist","Medical lab scientist","Software developer","Data analyst","Geologist"]},
+  A:{name:"Creator",col:"var(--A)",hex:"#d94f9a",like:"drawing, writing, music, design and bringing new ideas to life",strong:["imaginative","expressive","sees things differently"],jobs:["Graphic or UI designer","Fashion designer","Filmmaker / Nollywood","Musician or producer","Architect","Journalist or writer"]},
+  S:{name:"Helper",col:"var(--S)",hex:"#3bb273",like:"caring for people, teaching and making others feel better",strong:["kind","patient","a great listener"],jobs:["Teacher","Nurse","Doctor","Counsellor or psychologist","Physiotherapist","HR officer"]},
+  E:{name:"Leader",col:"var(--E)",hex:"#7a5cff",like:"leading teams, persuading people and starting new things",strong:["confident","persuasive","full of energy"],jobs:["Lawyer","Entrepreneur","Marketing or sales manager","Banker / relationship manager","Public servant or diplomat","Event planner"]},
+  C:{name:"Organiser",col:"var(--C)",hex:"#2f80ed",like:"planning, keeping order and getting the details exactly right",strong:["careful","reliable","great with numbers and records"],jobs:["Accountant (ICAN)","Auditor","Actuary or statistician","Logistics manager","Bank operations officer","Office administrator"]}
+};
+const ORDER = ["R","I","A","S","E","C"];
+const JOB = {
+  "Civil or mechanical engineer":["Designs and builds roads, bridges, machines and factories.","Science","Mathematics, Physics, Chemistry, Further Maths"],
+  "Pilot":["Flies passenger and cargo planes safely around the world.","Science","Mathematics, Physics, English, Geography"],
+  "Solar and electrical technician":["Installs and repairs solar panels, wiring and power systems.","Technical","Mathematics, Physics, Basic Electricity"],
+  "Auto engineer / mechanic":["Finds and fixes faults in cars, trucks and engines.","Technical","Mathematics, Physics, Auto Mechanics"],
+  "Agripreneur (modern farming)":["Runs a modern farm or agro-business using new technology.","Science","Agricultural Science, Biology, Chemistry, Economics"],
+  "Surveyor":["Measures land and maps sites before roads and buildings go up.","Science","Mathematics, Physics, Geography, Technical Drawing"],
+  "Doctor":["Diagnoses and treats illness in hospitals and clinics.","Science","Biology, Chemistry, Physics, Mathematics"],
+  "Pharmacist":["Prepares medicines and helps patients use them safely.","Science","Chemistry, Biology, Physics, Mathematics"],
+  "Medical lab scientist":["Tests blood and samples so doctors can find what is wrong.","Science","Biology, Chemistry, Physics"],
+  "Software developer":["Writes the code behind apps, websites and fintech products.","Science","Mathematics, Physics, Further Maths, Computer Studies"],
+  "Data analyst":["Finds patterns in numbers to help organisations decide.","Science or Commercial","Mathematics, Further Maths, Economics"],
+  "Geologist":["Studies rocks, minerals, oil and gas under the ground.","Science","Chemistry, Physics, Mathematics, Geography"],
+  "Graphic or UI designer":["Designs logos, adverts, websites and app screens.","Arts","Fine Art, English, Computer Studies"],
+  "Fashion designer":["Creates clothing and builds a fashion brand.","Arts","Fine Art, Clothing and Textiles, Economics"],
+  "Filmmaker / Nollywood":["Writes, directs or edits films and TV shows.","Arts","Literature, English, Fine Art, Government"],
+  "Musician or producer":["Writes, performs or records music.","Arts","Music, Literature, English"],
+  "Architect":["Designs buildings that are safe, useful and beautiful.","Science","Mathematics, Physics, Technical Drawing, Fine Art"],
+  "Journalist or writer":["Finds stories and writes news, books or scripts.","Arts","Literature, English, Government, History"],
+  "Teacher":["Helps children and young people learn and grow.","Any class (it depends on the subject you teach)","English, Mathematics and the subject you love"],
+  "Nurse":["Cares for patients and works closely with doctors.","Science","Biology, Chemistry, Physics"],
+  "Counsellor or psychologist":["Helps people with feelings, choices and wellbeing.","Science or Arts","Biology, Literature, Government, Economics"],
+  "Physiotherapist":["Helps people move again after injury or illness.","Science","Biology, Chemistry, Physics"],
+  "HR officer":["Hires staff and looks after people at work.","Commercial or Arts","Economics, Government, Commerce"],
+  "Lawyer":["Advises people and speaks for them in court.","Arts","Literature, Government, History or CRS/IRS, English"],
+  "Entrepreneur":["Starts and grows a business of their own.","Commercial","Economics, Commerce, Financial Accounting, Mathematics"],
+  "Marketing or sales manager":["Gets products noticed and sold.","Commercial","Economics, Commerce, English"],
+  "Banker / relationship manager":["Looks after customers' money and business loans.","Commercial","Financial Accounting, Economics, Mathematics"],
+  "Public servant or diplomat":["Works for government or represents Nigeria abroad.","Arts","Government, History, a language, Economics"],
+  "Event planner":["Plans weddings, concerts and conferences.","Commercial or Arts","Commerce, Economics, English"],
+  "Accountant (ICAN)":["Keeps and checks money records for businesses, and can qualify with ICAN.","Commercial","Financial Accounting, Economics, Mathematics, Commerce"],
+  "Auditor":["Checks that a company's accounts are true and fair.","Commercial","Financial Accounting, Economics, Mathematics"],
+  "Actuary or statistician":["Uses maths to measure risk for insurance and pensions.","Science or Commercial","Mathematics, Further Maths, Economics"],
+  "Logistics manager":["Moves goods on time from factories to shops.","Commercial","Commerce, Economics, Geography, Mathematics"],
+  "Bank operations officer":["Keeps a bank's daily transactions accurate.","Commercial","Financial Accounting, Economics, Mathematics"],
+  "Office administrator":["Runs the office so everyone can do their best work.","Commercial","Office Practice, Commerce, English"]
+};
+const TALK = ["Which question was easiest to answer, and why?","Which career on the list would you like to find out more about, and who could you ask?"];
+const BANK1 = [["Your school is planning inter-house sports. Which job do you pick?", [["R", "Build the stands and mark the tracks"], ["A", "Design the house flags and banners"], ["E", "Lead your house and fire up the team"], ["C", "Keep the scores and the timetable"]]], ["A new phone arrives at home and nobody knows how it works. You…", [["I", "Work out what every setting does"], ["R", "Set it up and fix what isn't working"], ["S", "Patiently teach Grandma to use it"], ["A", "Make a fun video showing it off"]]], ["Your school is starting new clubs. Which do you join?", [["I", "Science and inventors club"], ["A", "Drama and music club"], ["S", "Red Cross and first aid"], ["E", "Debate and young entrepreneurs"]]], ["You get ₦5,000 for your birthday. You…", [["R", "Buy materials to make something"], ["E", "Start a small snack business"], ["C", "Save it and plan every naira"], ["S", "Buy a gift for someone in need"]]], ["On a school trip to a farm, you are most excited to…", [["R", "Drive the tractor and try the tools"], ["I", "Find out why some crops grow better"], ["A", "Draw or photograph the animals"], ["C", "Count and record the harvest"]]], ["A classmate is upset during break. You…", [["S", "Sit with them and listen"], ["I", "Help work out what went wrong"], ["A", "Draw something to cheer them up"], ["E", "Speak to the teacher for them"]]], ["Your family's store room is a mess. Your part is to…", [["C", "Sort everything onto labelled shelves"], ["R", "Repair the broken shelf and chair"], ["E", "Get everyone helping, fast"], ["A", "Redesign how the room looks"]]], ["In a group project, you usually…", [["E", "Pitch the big idea and lead"], ["I", "Do the research and find the facts"], ["C", "Make sure it's all done on time"], ["S", "Help everyone get along"]]], ["Pick a video to watch:", [["I", "How rockets reach space"], ["R", "Building a robot from scrap"], ["S", "A day in the life of a nurse"], ["E", "How a young founder built a business"]]], ["A free afternoon! You would rather…", [["I", "Solve a puzzle or read a mystery"], ["A", "Draw, write stories or make music"], ["C", "Organise your notes or collection"], ["R", "Play outside or build something"]]], ["Your class wins money to improve the school. You'd spend it on…", [["R", "New tools for the workshop"], ["I", "Microscopes for the science lab"], ["A", "Instruments for the music club"], ["S", "A sick bay with first-aid supplies"]]], ["There's a power cut during evening prep. You…", [["E", "Turn it into a class quiz game"], ["C", "Light the lantern and plan who studies where"], ["R", "Check the fuse with the caretaker"], ["A", "Tell stories by torchlight"]]], ["Your aunt opens a provision store. You'd love to…", [["C", "Keep the stock book and daily sales"], ["E", "Bring in new customers"], ["A", "Design the signboard"], ["S", "Serve and chat with customers"]]], ["In a science practical, your favourite part is…", [["I", "Predicting what will happen"], ["R", "Setting up the equipment"], ["C", "Recording results neatly in a table"], ["S", "Helping a classmate who's stuck"]]], ["Choose a holiday camp:", [["R", "Robotics and building camp"], ["A", "Film-making camp"], ["E", "Leadership and public-speaking camp"], ["I", "Coding and maths camp"]]], ["Your football team keeps losing. You…", [["E", "Give a team talk to fire everyone up"], ["I", "Study the matches to find the weakness"], ["C", "Plan a strict training timetable"], ["S", "Encourage the players who feel down"]]], ["A visitor from abroad comes to your school. You'd like to…", [["S", "Show them around and make them welcome"], ["A", "Perform a cultural dance for them"], ["E", "Give the welcome speech"], ["I", "Ask how life works in their country"]]], ["Pick a gift:", [["R", "A toolkit"], ["I", "A telescope or science kit"], ["A", "A sketchbook and paints"], ["C", "A planner and a calculator"]]], ["Your place of worship is planning a big event. Your role?", [["C", "Handle the money and the guest list"], ["S", "Welcome and usher the guests"], ["A", "Decorate the hall"], ["E", "Be the MC"]]], ["If you had your own YouTube channel, it would be about…", [["A", "Art, music or comedy skits"], ["I", "Science facts and experiments"], ["E", "Business tips and interviews with leaders"], ["R", "DIY builds and repairs"]]], ["Your neighbour's generator won't start. You…", [["R", "Try to fix it yourself"], ["I", "Look up how generators work to find the fault"], ["S", "Help them find a repairman they can trust"], ["C", "Note when it fails so the repairman knows"]]], ["The school library is a mess. You…", [["C", "Arrange the books by subject and number"], ["A", "Make posters that invite people to read"], ["S", "Start a reading club for younger pupils"], ["E", "Ask the principal for money for new books"]]], ["Which kind of puzzle do you enjoy most?", [["I", "Brain-teasers and riddles"], ["C", "Sudoku and number grids"], ["R", "Building puzzles and Lego"], ["A", "Drawing and word games"]]], ["During a class debate, you'd rather be…", [["E", "The main speaker"], ["I", "The researcher who finds the facts"], ["C", "The timekeeper"], ["S", "The one making sure everyone gets a turn"]]], ["A friend starts a small business selling zobo. You help by…", [["E", "Finding customers and selling"], ["C", "Working out costs and profit"], ["A", "Designing the label and logo"], ["R", "Building the stand and packing the bottles"]]], ["Which school trip sounds best?", [["I", "A science centre or laboratory"], ["R", "A car or furniture factory"], ["A", "An art gallery or film studio"], ["S", "Volunteering at a children's home"]]], ["Your phone's storage is full. You…", [["C", "Sort files into folders and delete copies"], ["I", "Find out exactly what is using the space"], ["A", "Keep your best photos and edit them"], ["R", "Add a memory card and set it up"]]], ["You're made class prefect. The first thing you do is…", [["E", "Set big goals for the class"], ["C", "Make a duty rota"], ["S", "Ask classmates what they need"], ["I", "Work out what went wrong last term"]]], ["Choose a superpower:", [["I", "Know the answer to any question"], ["S", "Heal anyone who is sick"], ["E", "Convince anyone of anything"], ["R", "Build anything in seconds"]]], ["At a family party, you're usually…", [["S", "Looking after the younger cousins"], ["A", "Dancing or performing"], ["E", "Organising the games"], ["C", "Making sure the food is shared fairly"]]], ["A new app idea pops into your head. You…", [["A", "Sketch how it would look"], ["I", "Work out how to code it"], ["E", "Imagine selling it to millions"], ["C", "Plan the steps and the costs"]]], ["Which hospital job looks most interesting?", [["S", "Nurse caring for patients"], ["I", "Scientist testing samples"], ["C", "Records officer managing patient files"], ["R", "Technician fixing the machines"]]], ["Your street's gutter is blocked after rain. You…", [["R", "Grab a shovel and clear it"], ["E", "Get all the neighbours to help"], ["I", "Work out why it keeps blocking"], ["S", "Check the elderly neighbours are okay"]]], ["Which class project would you choose?", [["A", "Write and act a short play"], ["I", "Test which soil grows beans fastest"], ["C", "Survey classmates and chart the results"], ["E", "Run a mini market day"]]], ["Which would you most like to make?", [["R", "A go-kart"], ["A", "A short film"], ["I", "A weather station"], ["S", "A care package for a children's home"]]], ["When you study for exams, you…", [["C", "Make a timetable and stick to it"], ["I", "Try to understand why, not just memorise"], ["A", "Use colours, songs and drawings"], ["S", "Study with friends and explain things to each other"]]], ["Pick a role in the school play:", [["A", "Lead actor or singer"], ["E", "Director"], ["R", "Stage and lighting crew"], ["C", "Stage manager with the script and schedule"]]], ["Your grandma's farm needs help. You'd like to…", [["R", "Fix the irrigation pipes"], ["I", "Test better seeds and fertiliser"], ["E", "Sell the harvest at the market"], ["C", "Keep records of what was planted and sold"]]], ["Which compliment would make you happiest?", [["S", "You're so kind"], ["I", "You're so clever"], ["A", "You're so creative"], ["E", "You're a born leader"]]], ["Your class is raising money for charity. You'd…", [["R", "Make and sell handmade crafts"], ["C", "Count and bank the money"], ["S", "Choose who the money should help"], ["E", "Pitch the idea to other classes"]]]];
+const BANK2 = [[["R", "Build a model bridge"], ["I", "Run a science experiment"]], [["R", "Repair an old radio"], ["A", "Paint a mural on the school wall"]], [["R", "Fix a bicycle"], ["S", "Teach a younger child to read"]], [["R", "Build a chicken coop"], ["E", "Lead a fundraising drive"]], [["R", "Assemble a bookshelf"], ["C", "Balance a shop's sales book"]], [["I", "Discover a new planet"], ["A", "Design a new fashion line"]], [["I", "Find a cure in a laboratory"], ["S", "Nurse patients back to health"]], [["I", "Crack a tricky maths puzzle"], ["E", "Sell tickets for the school show"]], [["I", "Code a computer game"], ["C", "Organise a huge file of records"]], [["A", "Draw a comic book"], ["S", "Look after a sick pet"]], [["A", "Act in a play"], ["E", "Be class captain"]], [["A", "Write a song"], ["C", "Plan the budget for a class party"]], [["S", "Volunteer at a clinic"], ["E", "Run for school president"]], [["S", "Comfort a friend who is sad"], ["C", "Plan the class timetable"]], [["E", "Start a small business"], ["C", "Keep the accounts for a business"]], [["R", "Plant and grow vegetables"], ["S", "Visit and help elderly neighbours"]], [["I", "Read about how the brain works"], ["A", "Make a short animation"]], [["E", "Lead a team meeting"], ["C", "Take perfect notes at the meeting"]], [["R", "Drive a tractor on a big farm"], ["E", "Pitch a business idea to a bank"]], [["I", "Solve a mystery"], ["C", "Sort out a messy cupboard"]]];
+const N1 = 10, N2 = 6;
+function rng(seed){ let h = 1779033703 ^ seed.length; for(let i=0;i<seed.length;i++){ h = Math.imul(h ^ seed.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  let a = h >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffle(arr, r){ const x = arr.slice(); for(let i=x.length-1;i>0;i--){ const j = Math.floor(r()*(i+1)); [x[i],x[j]]=[x[j],x[i]]; } return x; }
+let PAIRSETS = null;
+function pairSets(){            // every set of 6 pairs in which each direction appears exactly twice
+  if(PAIRSETS) return PAIRSETS; PAIRSETS = [];
+  const n = BANK2.length, pick = [];
+  (function go(start){
+    if(pick.length === N2){ const c = {}; pick.forEach(i=>BANK2[i].forEach(([k])=>c[k]=(c[k]||0)+1)); if(ORDER.every(k=>c[k]===2)) PAIRSETS.push(pick.slice()); return; }
+    for(let i=start;i<n;i++){ pick.push(i); go(i+1); pick.pop(); }
+  })(0);
+  return PAIRSETS;
+}
+function draw(code){             // balanced, shuffled questions; the same code always gives the same set
+  const r = rng(code ? "class:" + code.trim().toUpperCase() : String(Math.random()) + Date.now());
+  let best = null, bestGap = 99;
+  for(let t=0;t<3000;t++){
+    const pick = shuffle([...BANK1.keys()], r).slice(0, N1), c = {};
+    pick.forEach(i=>BANK1[i][1].forEach(([k])=>c[k]=(c[k]||0)+1));
+    const v = ORDER.map(k=>c[k]||0), gap = Math.max(...v) - Math.min(...v);
+    if(gap < bestGap){ best = pick; bestGap = gap; } if(gap <= 1) break;
+  }
+  const sets = pairSets(), ps = sets[Math.floor(r()*sets.length)];
+  return { q1: best.map(i=>[i, shuffle([0,1,2,3], r)]), q2: shuffle(ps, r).map(i=>[i, r() < .5 ? [0,1] : [1,0]]) };
+}
+const SUBJ = [
+  ["Mathematics",{I:1,C:1}],["English Language",{A:1,S:.5,E:.5}],["Basic Science",{I:2}],["Basic Technology",{R:2}],
+  ["Business Studies",{C:1,E:1}],["Civic Education",{S:1,E:1}],["Cultural & Creative Arts",{A:2}],["Agricultural Science",{R:1,I:1}],
+  ["Computer Studies / ICT",{I:1,R:.5,C:.5}],["Home Economics",{S:1,R:1}],["A Nigerian language or French",{A:1,S:1}]
+];
+const STREAMS = {
+  Science:{subs:["Mathematics","English","Physics","Chemistry","Biology","Further Maths or Geography"],why:"for future doctors, engineers, scientists and tech builders"},
+  Commercial:{subs:["Mathematics","English","Financial Accounting","Commerce","Economics","Office Practice"],why:"for future accountants, bankers and business owners"},
+  Arts:{subs:["English","Mathematics","Literature","Government","CRS or IRS","History or a language"],why:"for future lawyers, writers, teachers and creatives"},
+  Technical:{subs:["Mathematics","English","Physics","Technical Drawing","Basic Electricity","Woodwork or Metalwork"],why:"for future technicians, builders and makers"}
+};
+const RATE = [["love","Love it",2],["ok","It's OK",.5],["no","Not for me",0]];
+
+let state = {screen:"start",name:"",cls:"JSS3",consent:false,email:"",code:"",tab:"",job:"",i:0,q1:[],q2:[],a1:[],a2:[],sub:{}};
+const card = document.getElementById("card");
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function scores(){
+  const s = {R:0,I:0,A:0,S:0,E:0,C:0};
+  const seen = {R:0,I:0,A:0,S:0,E:0,C:0};
+  state.q1.forEach(([qi])=>BANK1[qi][1].forEach(([k])=>seen[k]++));
+  const avg = N1*4/6;
+  state.a1.forEach(k=>{ if(k) s[k] += 2*avg/Math.max(1,seen[k]); });
+  state.a2.forEach(k=>{ if(k) s[k]+=2; });
+  SUBJ.forEach(([n,w])=>{ const r = RATE.find(x=>x[0]===state.sub[n]); if(r) for(const k in w) s[k]+=w[k]*r[2]; });
+  return s;
+}
+function ranked(){ const s=scores(); return ORDER.slice().sort((a,b)=>s[b]-s[a]||ORDER.indexOf(a)-ORDER.indexOf(b)); }
+
+function drawScene(){
+  const ticks = document.getElementById("ticks"), m = document.getElementById("mascots");
+  ticks.innerHTML = Array.from({length:36},(_,k)=>{const a=k*10*Math.PI/180,r1=k%6?148:140,r2=156;return `<line x1="${200+r1*Math.sin(a)}" y1="${200-r1*Math.cos(a)}" x2="${200+r2*Math.sin(a)}" y2="${200-r2*Math.cos(a)}" stroke="#d9bf86" stroke-width="${k%6?2:4}"/>`}).join("");
+  const props = {
+    R:`<rect x="-3" y="-26" width="6" height="22" rx="2" fill="#7a4a1c"/><rect x="-11" y="-32" width="22" height="9" rx="3" fill="#5c6670"/>`,
+    I:`<circle cx="0" cy="-24" r="9" fill="none" stroke="#24123a" stroke-width="4"/><line x1="6" y1="-17" x2="13" y2="-9" stroke="#24123a" stroke-width="5" stroke-linecap="round"/>`,
+    A:`<rect x="-2.5" y="-34" width="5" height="22" rx="2" transform="rotate(25)" fill="#24123a"/><circle cx="-9" cy="-32" r="6" fill="#ffc83d"/>`,
+    S:`<path d="M0 -14 C-14 -24 -10 -36 0 -28 C10 -36 14 -24 0 -14Z" fill="#ff5a5f"/>`,
+    E:`<line x1="-4" y1="-12" x2="-4" y2="-40" stroke="#24123a" stroke-width="4" stroke-linecap="round"/><path d="M-4 -40 L14 -34 L-4 -27Z" fill="#ff5a5f"/>`,
+    C:`<rect x="-10" y="-36" width="20" height="24" rx="3" fill="#fff" stroke="#24123a" stroke-width="3"/><line x1="-5" y1="-28" x2="5" y2="-28" stroke="#2f80ed" stroke-width="3"/><line x1="-5" y1="-21" x2="5" y2="-21" stroke="#2f80ed" stroke-width="3"/>`
+  };
+  m.innerHTML = ORDER.map((k,j)=>{
+    const a=j*60*Math.PI/180, x=200+92*Math.sin(a), y=200-92*Math.cos(a)+10, c=T[k].hex;
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
+      <ellipse cx="0" cy="26" rx="18" ry="5" fill="#000" opacity=".12"/>
+      <g transform="translate(16 2)">${props[k]}</g>
+      <circle cx="0" cy="6" r="20" fill="${c}"/>
+      <path d="M-20 6 A20 20 0 0 0 20 6 A20 14 0 0 1 -20 6Z" fill="#000" opacity=".14"/>
+      <circle cx="-7" cy="-2" r="6" fill="#fff" opacity=".35"/>
+      <circle cx="-6" cy="4" r="3" fill="#24123a"/><circle cx="6" cy="4" r="3" fill="#24123a"/>
+      <path d="M-6 12 Q0 17 6 12" stroke="#24123a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <text x="0" y="44" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="15" fill="#24123a">${T[k].name}</text>
+    </g>`;}).join("");
+}
+let spin = 0;
+function needle(){
+  const s = scores(), total = ORDER.reduce((t,k)=>t+s[k],0), n = document.getElementById("needle");
+  let target;
+  if(!total){ spin += 360; target = spin + 20; }
+  else { const top = ranked()[0]; target = ORDER.indexOf(top)*60; const cur = spin % 360; let d = target - cur; if(d<0) d+=360; spin += d; target = spin; }
+  n.style.transform = `rotate(${target}deg)`;
+}
+function progress(){
+  const total = N1 + N2 + 1, done = state.screen==="r1"?state.i:state.screen==="r2"?N1+state.i:state.screen==="r3"?N1+N2:total;
+  return Math.round(100*done/total);
+}
+function save(){ try{ window.claude?.hot?.snapshot(()=>state); }catch(e){} }
+
+function render(){
+  const st = state.screen;
+  if(st==="start"){
+    card.innerHTML = `
+      <p class="step">Before you start</p>
+      <h2>Ready to find your direction?</h2>
+      <div class="consent"><input type="checkbox" id="consent" ${state.consent?"checked":""}><label for="consent">A parent, guardian or teacher knows I am playing. I understand nothing I enter is saved or sent anywhere.</label></div>
+      <div class="field"><label for="name">Your first name (optional)</label><input id="name" maxlength="24" autocomplete="off" value="${esc(state.name)}" placeholder="e.g. Tolu"></div>
+      <div class="field"><label for="pemail0">Parent or guardian's email (optional)</label><input id="pemail0" type="email" inputmode="email" autocomplete="off" value="${esc(state.email)}" placeholder="e.g. mum@example.com"><span class="note">Only used to fill in an email to them at the end. Career Compass never stores or sends it.</span></div>
+      <div class="field"><label for="code">Class code from your teacher (optional)</label><input id="code" maxlength="20" autocomplete="off" value="${esc(state.code)}" placeholder="e.g. JSS3B-2027"><span class="note">With a code, everyone in the class gets the same questions. Without one, you get a fresh mix every time you play.</span></div>
+      <div class="field"><label for="cls">Your class</label><select id="cls">${["JSS1","JSS2","JSS3","SS1","SS2","SS3"].map(c=>`<option ${c===state.cls?"selected":""}>${c}</option>`).join("")}</select></div>
+      <div class="row"><button class="go" id="start" ${state.consent?"":"disabled"}>Start the adventure</button><span class="note">3 short rounds · about 10 minutes</span></div>`;
+  } else if(st==="r1"){
+    const [qi,ord] = state.q1[state.i], [q,raw] = BANK1[qi], opts = ord.map(j=>raw[j]);
+    card.innerHTML = `<p class="step">Round 1 of 3 · Adventure ${state.i+1} of ${N1}</p><div class="bar"><i style="width:${progress()}%"></i></div>
+      <h2>${esc(q)}</h2><div class="opts">${opts.map(([k,t],j)=>`<button class="opt" data-k="${k}"><b style="background:${T[k].col}">${"ABCD"[j]}</b>${esc(t)}</button>`).join("")}</div>
+      <div class="row">${state.i?`<button class="ghost" id="back">Back</button>`:""}</div>`;
+  } else if(st==="r2"){
+    const [pi,ord] = state.q2[state.i], pair = ord.map(j=>BANK2[pi][j]);
+    card.innerHTML = `<p class="step">Round 2 of 3 · Would you rather… ${state.i+1} of ${N2}</p><div class="bar"><i style="width:${progress()}%"></i></div>
+      <h2>Would you rather…</h2><div class="opts">${pair.map(([k,t],j)=>`<button class="opt" data-k="${k}"><b style="background:${T[k].col}">${j?"B":"A"}</b>${esc(t)}</button>`).join("")}</div>
+      <div class="row"><button class="ghost" id="back">Back</button></div>`;
+  } else if(st==="r3"){
+    const done = SUBJ.filter(([n])=>state.sub[n]).length;
+    card.innerHTML = `<p class="step">Round 3 of 3 · Your subjects</p><div class="bar"><i style="width:${progress()}%"></i></div>
+      <h2>How do you feel about these subjects?</h2>
+      <div class="subj">${SUBJ.map(([n])=>`<div class="srow"><span style="font-weight:800">${esc(n)}</span><div class="seg">${RATE.map(([v,l])=>`<button data-s="${esc(n)}" data-v="${v}" aria-pressed="${state.sub[n]===v}">${l}</button>`).join("")}</div></div>`).join("")}</div>
+      <div class="row"><button class="ghost" id="back">Back</button><button class="go" id="finish" ${done===SUBJ.length?"":"disabled"}>See my compass</button><span class="note">${done} of ${SUBJ.length} rated</span></div>`;
+  } else if(st==="done"){
+    const top = ranked();
+    card.innerHTML = `<p class="step">All done${state.name?`, ${esc(state.name)}`:""}!</p><div class="bar"><i style="width:100%"></i></div>
+      <h2>Your compass points to ${T[top[0]].name} and ${T[top[1]].name}</h2>
+      <p>Scroll down to see what that means: your strengths, subjects to explore, and careers people like you often enjoy.</p>
+      <div class="row"><a class="go" href="#results" style="text-decoration:none;display:inline-grid;place-items:center">See my results</a><button class="ghost" id="again">Play again</button></div>`;
+  }
+  needle(); renderResults(); save();
+}
+
+function stream(){
+  const s = scores(), love = n => state.sub[n]==="love" ? 1 : 0;
+  const sc = {
+    Science: s.I + .5*s.R + .4*s.S + 2*(love("Mathematics")+love("Basic Science")),
+    Commercial: s.C + .7*s.E + 2*love("Business Studies") + love("Mathematics"),
+    Arts: s.A + .6*s.S + .6*s.E + 1.5*(love("English Language")+love("Cultural & Creative Arts")+love("Civic Education")+love("A Nigerian language or French")),
+    Technical: s.R + 2*love("Basic Technology") + .5*love("Computer Studies / ICT")
+  };
+  return Object.keys(sc).sort((a,b)=>sc[b]-sc[a]);
+}
+
+function why(k){
+  const picks = state.a1.filter(x=>x===k).length + state.a2.filter(x=>x===k).length;
+  const loved = SUBJ.filter(([n,w])=>state.sub[n]==="love" && (w[k]||0)>=1).map(([n])=>n);
+  let t = `You chose ${T[k].name} answers ${picks} time${picks===1?"":"s"} out of ${N1+N2}`;
+  if(loved.length) t += `, and you love ${loved.slice(0,2).join(" and ")}`;
+  return t + ".";
+}
+function mailHref(){
+  const sub = `${state.name||"My"} Career Compass results`;
+  return `mailto:${encodeURIComponent(state.email||"")}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(summary())}`;
+}
+function renderResults(){
+  const box = document.getElementById("results"), inner = document.getElementById("resinner");
+  if(state.screen!=="done"){ box.classList.remove("on"); inner.innerHTML=""; return; }
+  box.classList.add("on");
+  const s = scores(), top = ranked(), max = Math.max(...ORDER.map(k=>s[k]),1), st = stream(), who = state.name?esc(state.name)+"'s":"Your";
+  const pct = k => Math.round(100*s[k]/max);
+  const tab = state.tab || top[0];
+  const jd = state.job && JOB[state.job];
+  inner.innerHTML = `
+    <div><h2>${who} Career Compass</h2><p class="note">${esc(state.cls)}${state.code?` · Class code ${esc(state.code.toUpperCase())}`:""} · Your strongest interests today. Interests grow and change, so play again next term.</p></div>
+    <div class="top">${top.slice(0,3).map((k,j)=>`<div class="type" style="background:${T[k].col}">
+      <p style="margin:0;font-weight:800">${["Strongest","Second","Third"][j]} · match ${pct(k)}</p><h3>${T[k].name}</h3>
+      <p>You enjoy ${T[k].like}.</p><p><b>Your strengths:</b> ${T[k].strong.join(", ")}.</p>
+      ${j===0?`<p class="why"><b>Why this fits:</b> ${esc(why(k))}</p>`:""}</div>`).join("")}</div>
+    <div class="two">
+      <div><h3 style="font-size:24px;margin-bottom:4px">All six directions</h3>
+        <p class="note" style="margin:0 0 10px">Match strength compared with your strongest direction (= 100). Close scores mean you'd enjoy a mix.</p>
+        <div class="bars">${ORDER.slice().sort((a,b)=>s[b]-s[a]).map(k=>`<div class="br"><span>${T[k].name}</span><span class="tr"><i style="width:${pct(k)}%;background:${T[k].col}"></i></span><span style="text-align:right">${pct(k)}</span></div>`).join("")}</div></div>
+      <div><h3 style="font-size:24px;margin-bottom:4px">Careers to explore</h3>
+        <p class="note" style="margin:0 0 10px">Pick a direction, then tap a career to see what the job involves.</p>
+        <div class="tabs" role="group" aria-label="Directions">${top.map(k=>`<button data-tab="${k}" aria-pressed="${k===tab}" style="${k===tab?`background:${T[k].col}`:""}">${T[k].name} ${pct(k)}</button>`).join("")}</div>
+        <div class="chips">${T[tab].jobs.map(j=>`<button data-job="${esc(j)}" aria-pressed="${state.job===j}">${esc(j)}</button>`).join("")}</div>
+        ${jd?`<div class="detail"><h4>${esc(state.job)}</h4><p>${esc(jd[0])}</p><p><b>SS class:</b> ${esc(jd[1])}</p><p><b>Key subjects:</b> ${esc(jd[2])}</p><p class="note">Most university courses need five credits in WAEC or NECO, including English and Mathematics.</p></div>`:""}
+      </div>
+    </div>
+    <div class="two">
+      <div><h3 style="font-size:24px;margin-bottom:10px">SS classes, from closest match</h3><div class="streams">${st.map((k,j)=>`<div class="st ${j?"":"best"}"><b>${k}</b> ${j===0?"· your closest match":j===1?"· also worth a look":""}<div class="note" style="margin-top:2px">${STREAMS[k].why}</div><div class="chips sub">${STREAMS[k].subs.map(x=>`<span>${x}</span>`).join("")}</div></div>`).join("")}</div></div>
+      <div class="talk"><h3 style="font-size:24px">Talk about it at home or with a teacher</h3><ul>
+        <li>${TALK[0]}</li><li>Do your favourite subjects match your top two directions?</li><li>${TALK[1]}</li>
+        <li>Remember: this shows interests, not how clever you are. Any child can grow into any path with effort and support.</li></ul>
+        <div class="row"><button class="go" id="copy">Copy summary for parents</button><span class="toast" id="copied" role="status"></span></div>
+        <div class="mail"><label for="pemail">Email the results to a parent or guardian</label>
+          <input id="pemail" type="email" inputmode="email" autocomplete="off" value="${esc(state.email)}" placeholder="parent@example.com">
+          ${MAIL_ENDPOINT ? `
+          <div class="consent" style="margin:4px 0 0"><input type="checkbox" id="mailok"><label for="mailok">I am the parent or guardian, or I have their permission, and I agree to Career Compass emailing these results to this address.</label></div>
+          <div class="row" style="margin-top:4px"><button class="go" id="sendauto">${state.sentTo && state.sentTo===state.email ? "Sent ✓" : "Send results to parent"}</button><span class="toast" id="mailstatus" role="status"></span></div>
+          <span class="note">Sent once, straight to that inbox. The address isn't stored anywhere. No email app? <a id="mailbtn" href="${mailHref()}">Open it in my email app instead</a>.</span>` : `
+          <div class="row" style="margin-top:4px"><a class="ghost" id="mailbtn" href="${mailHref()}" style="display:inline-grid;place-items:center;text-decoration:none">Email results to parent</a></div>
+          <span class="note">This opens your email app with the results filled in. Press Send there. Career Compass doesn't store or send anything itself, so if no email app opens, use Copy summary instead.</span>`}</div>
+      </div>
+    </div>`;
+}
+
+function sendAuto(){
+  const msg = document.getElementById("mailstatus"), btn = document.getElementById("sendauto"), to = (state.email||"").trim();
+  if(!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(to)){ msg.textContent = "Please type a valid email address first."; return; }
+  if(!document.getElementById("mailok").checked){ msg.textContent = "Please tick the permission box first."; return; }
+  if(state.sentTo === to){ msg.textContent = "Already sent to this address."; return; }
+  const s = scores(), order = ranked(), max = Math.max(...ORDER.map(k=>s[k]),1);
+  const q = new URLSearchParams({to, n:state.name||"", c:state.cls, k:state.code||"", t:order.join(""),
+    p:order.map(k=>Math.round(100*s[k]/max)).join(","), s:stream().join(",")});
+  const cb = "cc_cb_" + Date.now(), tag = document.createElement("script");
+  btn.disabled = true; msg.textContent = "Sending…";
+  const done = (text, ok) => { clearTimeout(timer); delete window[cb]; tag.remove(); btn.disabled = false; msg.textContent = text; if(ok){ state.sentTo = to; btn.textContent = "Sent ✓"; save(); } };
+  const timer = setTimeout(()=>done("Couldn't reach the email service. Try again, or use the email-app link below.", false), 20000);
+  window[cb] = r => {
+    if(r && r.ok) done("Sent ✓ Check that inbox (and the spam folder) in a minute or two.", true);
+    else if(r && r.error==="email") done("That email address doesn't look right. Please check it.", false);
+    else if(r && r.error==="limit") done("Today's email limit has been reached. Use Copy summary or the email-app link instead.", false);
+    else done("Couldn't send right now. Use Copy summary or the email-app link instead.", false);
+  };
+  tag.onerror = () => done("Couldn't reach the email service. Use Copy summary or the email-app link instead.", false);
+  tag.src = MAIL_ENDPOINT + (MAIL_ENDPOINT.includes("?") ? "&" : "?") + q.toString() + "&callback=" + cb;
+  document.body.appendChild(tag);
+}
+
+function summary(){
+  const top=ranked(), st=stream();
+  return `Career Compass results for ${state.name||"my child"} (${state.cls})\n\n`+
+    `1. Top direction: ${T[top[0]].name}, then ${T[top[1]].name} and ${T[top[2]].name}. ${T[top[0]].name}s enjoy ${T[top[0]].like}.\n`+
+    `2. SS class that might suit: ${st[0]} (also worth a look: ${st[1]}). Core subjects: ${STREAMS[st[0]].subs.join(", ")}.\n`+
+    `3. Talk about it: ${TALK[0]} ${TALK[1]}\n\n`+
+    `Careers to explore: ${T[top[0]].jobs.slice(0,4).join(", ")}.\n`+
+    `This shows interests, not ability. Most university courses need five WAEC or NECO credits, including English and Mathematics.`;
+}
+
+card.addEventListener("input", e=>{
+  if(e.target.id==="name") { state.name = e.target.value; save(); }
+  if(e.target.id==="pemail0") { state.email = e.target.value.trim(); save(); }
+  if(e.target.id==="code") { state.code = e.target.value.trim(); save(); }
+});
+card.addEventListener("change", e=>{
+  if(e.target.id==="consent"){ state.consent = e.target.checked; document.getElementById("start").disabled = !state.consent; save(); }
+  if(e.target.id==="cls"){ state.cls = e.target.value; save(); }
+});
+card.addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.id==="start"){ Object.assign(state, draw(state.code)); state.screen="r1"; state.i=0; state.a1=[]; state.a2=[]; render(); return; }
+  if(b.id==="again"){ state = {screen:"start",name:state.name,cls:state.cls,consent:state.consent,email:state.email,code:state.code,tab:"",job:"",i:0,q1:[],q2:[],a1:[],a2:[],sub:{}}; render(); return; }
+  if(b.id==="back"){
+    if(state.screen==="r1" && state.i>0){ state.i--; state.a1.length=state.i; }
+    else if(state.screen==="r2"){ if(state.i>0){ state.i--; state.a2.length=state.i; } else { state.screen="r1"; state.i=N1-1; state.a1.length=state.i; } }
+    else if(state.screen==="r3"){ state.screen="r2"; state.i=N2-1; state.a2.length=state.i; }
+    render(); return;
+  }
+  if(b.id==="finish"){ state.screen="done"; render(); return; }
+  if(b.dataset.k){
+    if(state.screen==="r1"){ state.a1[state.i]=b.dataset.k; state.i++; if(state.i>=N1){ state.screen="r2"; state.i=0; } }
+    else if(state.screen==="r2"){ state.a2[state.i]=b.dataset.k; state.i++; if(state.i>=N2){ state.screen="r3"; state.i=0; } }
+    render(); return;
+  }
+  if(b.dataset.s){ state.sub[b.dataset.s]=b.dataset.v; render(); }
+});
+document.getElementById("results").addEventListener("input", e=>{
+  if(e.target.id!=="pemail") return;
+  state.email = e.target.value.trim(); const mb = document.getElementById("mailbtn"); if(mb) mb.href = mailHref(); save();
+});
+document.getElementById("results").addEventListener("click", async e=>{
+  const b = e.target.closest("button");
+  if(b && b.dataset.tab){ state.tab=b.dataset.tab; state.job=""; renderResults(); save(); return; }
+  if(b && b.dataset.job){ state.job = state.job===b.dataset.job ? "" : b.dataset.job; renderResults(); save(); return; }
+  if(e.target.id==="sendauto"){ sendAuto(); return; }
+  if(e.target.id!=="copy") return;
+  const msg = document.getElementById("copied");
+  try{ await navigator.clipboard.writeText(summary()); msg.textContent="Copied! Paste it into WhatsApp or an email."; }
+  catch(err){ msg.textContent="Copying isn't allowed here. Take a screenshot of this page instead."; }
+});
+
+function start(d){ if(d && d.screen) state = Object.assign(state, d); drawScene(); render(); }
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
